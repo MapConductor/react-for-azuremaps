@@ -28,9 +28,12 @@ import {
   mapViewStateInternal,
   markerIconExtentPx,
 } from '@mapconductor/js-sdk-core';
-import { AzureMapsProvider, type AzureMapsConfig } from './AzureMapsProvider';
+import {
+  AzureMapsProvider,
+  type AzureMapsConfig,
+  type AzureMapsViewController,
+} from '@mapconductor/js-for-azuremaps';
 import type { AzureMapsViewStateInterface } from './AzureMapsViewState';
-import type { AzureMapsViewController } from './AzureMapsViewController';
 
 const MISSING_KEY_MESSAGE =
   'An Azure Maps subscription key is required. Set subscriptionKey via useAzureMapsViewState({ subscriptionKey }).';

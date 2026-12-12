@@ -21,8 +21,7 @@
     "build": "tsup src/index.ts --format cjs,esm --dts && npm run postbuild",
     "postbuild": "node -e \"require('fs').copyFileSync(require.resolve('azure-maps-control/dist/atlas.min.css'), './dist/style.css')\"",
     "dev": "tsup src/index.ts --format cjs,esm --watch",
-    "clean": "rm -rf dist",
-    "test": "node --test \"test/**/*.test.mjs\""
+    "clean": "rm -rf dist"
   },
   "keywords": [
     "maps",
@@ -39,6 +38,7 @@
     "react": "^18.0.0 || ^19.0.0"
   },
   "dependencies": {
+    "@mapconductor/js-for-azuremaps": "^0.6.0",
     "@mapconductor/js-sdk-core": "^0.5.0",
     "@mapconductor/js-sdk-react": "^0.5.0",
     "azure-maps-control": "^3.7.4"
