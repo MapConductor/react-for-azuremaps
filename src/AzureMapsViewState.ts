@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useObservedMapViewState } from '@mapconductor/js-sdk-react/internal';
 import {
   AzureMapsViewState,
   type AzureMapsViewStateInterface,
@@ -12,5 +13,6 @@ export type { AzureMapsViewStateInterface, AzureMapsViewStateParams };
 
 export function useAzureMapsViewState(params: AzureMapsViewStateParams = {}): AzureMapsViewStateInterface {
   const [state] = useState(() => new AzureMapsViewState(params));
+  useObservedMapViewState(state);
   return state;
 }
