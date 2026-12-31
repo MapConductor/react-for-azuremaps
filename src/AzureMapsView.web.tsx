@@ -15,6 +15,7 @@ import {
   useCameraRestriction,
   useMapUISettings, usePolylineTilingOptions, useCircleTilingOptions,
   useMarkerRenderingSupport,
+  stackInfoBubbles,
 } from '@mapconductor/js-sdk-react/internal';
 import {
   type GeoPoint,
@@ -23,14 +24,17 @@ import {
   type MapViewBaseProps,
   type MarkerAnimationOverlayEntry,
   type MarkerTilingOptions, type PolylineTilingOptions, type CircleTilingOptions,
-  type OverlayCollector,
   type MapViewControllerInterface,
   mapViewStateInternal,
   markerIconExtentPx,
+  MapViewBinder,
 } from '@mapconductor/js-sdk-core';
-import { AzureMapsProvider, type AzureMapsConfig } from './AzureMapsProvider';
+import {
+  AzureMapsProvider,
+  type AzureMapsConfig,
+  type AzureMapsViewController,
+} from '@mapconductor/js-for-azuremaps';
 import type { AzureMapsViewStateInterface } from './AzureMapsViewState';
-import type { AzureMapsViewController } from './AzureMapsViewController';
 
 const MISSING_KEY_MESSAGE =
   'An Azure Maps subscription key is required. Set subscriptionKey via useAzureMapsViewState({ subscriptionKey }).';
@@ -188,46 +192,19 @@ export function AzureMapsMapView({
           setCameraTick(t => t + 1);
         });
 
-        const registry = scope.buildRegistry();
-        for (const overlay of registry.getAll()) {
-          const unsub = overlay.subscribe(data => {
-            overlay.render(data, ctrl).catch(console.error);
-          });
-          bridgeUnsubs.current.push(unsub);
-        }
+        // The wiring every provider view shares (js-sdk-core MapViewBinder,
+        // android-sdk-core's MapViewBinder): overlay rendering, in-place updates, marker animations.
+        const binder = new MapViewBinder(scope);
+        binder.bindOverlays(ctrl, { onMarkerUpdated: () => setCameraTick(t => t + 1) });
+        bridgeUnsubs.current.push(() => binder.unbindOverlays());
 
         const bubbleUnsub = scope.bubbleCollector.subscribe(map => {
           setBubbleEntries(Array.from(map.values()));
         });
         bridgeUnsubs.current.push(bubbleUnsub);
 
-        typedControllerRef.current.setMarkerAnimationOverlayHost(scope.markerAnimationStore.start);
-        bridgeUnsubs.current.push(() => typedControllerRef.current?.setMarkerAnimationOverlayHost(null));
         const animationUnsub = scope.markerAnimationStore.subscribe(setAnimationEntries);
         bridgeUnsubs.current.push(animationUnsub);
-
-        const c = ctrl as unknown as Record<string, (s: never) => unknown>;
-        const setupUpdateHandler = <S extends { id: string }>(
-          collector: OverlayCollector<S>,
-          hasMethod: string,
-          updateMethod: string,
-          onUpdated?: () => void,
-        ) => {
-          collector.setUpdateHandler(updated => {
-            if ((c[hasMethod] as (s: S) => boolean)?.(updated)) {
-              void (c[updateMethod] as (s: S) => Promise<void>)?.(updated);
-              onUpdated?.();
-            }
-          });
-          bridgeUnsubs.current.push(() => collector.setUpdateHandler(null));
-        };
-
-        setupUpdateHandler(scope.markerCollector, 'hasMarker', 'updateMarker', () => setCameraTick(t => t + 1));
-        setupUpdateHandler(scope.circleCollector, 'hasCircle', 'updateCircle');
-        setupUpdateHandler(scope.polylineCollector, 'hasPolyline', 'updatePolyline');
-        setupUpdateHandler(scope.polygonCollector, 'hasPolygon', 'updatePolygon');
-        setupUpdateHandler(scope.groundImageCollector, 'hasGroundImage', 'updateGroundImage');
-        setupUpdateHandler(scope.rasterLayerCollector, 'hasRasterLayer', 'updateRasterLayer');
 
         setIsReady(true);
       })
@@ -261,7 +238,6 @@ export function AzureMapsMapView({
   useCircleTilingOptions(controller, circleTilingOptions);
   // マップ生成時 config だけでなく、prop の変化にも追随させる（android-sdk 相当）。
   useCameraRestriction(controller, { cameraRestriction, restrictBounds, minZoom, maxZoom });
-
 
   // マーカー描画 capability をこのマップのサービスレジストリへ登録する。
   // marker-clustering などの拡張がここから解決する
@@ -315,7 +291,7 @@ export function AzureMapsMapView({
         )}
         {bubbleEntries.length > 0 && typedControllerRef.current && (
           <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-            {bubbleEntries.map(entry => {
+            {stackInfoBubbles(bubbleEntries, state.cameraPosition).map(entry => {
               const holder = typedControllerRef.current!.holder;
               const pos = entry.positionProvider();
               const screenOffset = holder.toScreenOffset(pos);

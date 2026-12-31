@@ -1,22 +1,31 @@
-export { AzureMapsProvider } from './AzureMapsProvider';
-export type { AzureMapsConfig } from './AzureMapsProvider';
-export { AzureMapsViewController } from './AzureMapsViewController';
-export { AzureMapsMapViewHolder } from './AzureMapsMapViewHolder';
+// The map logic (provider, controller, overlay controllers and renderers,
+// designs, view state, zoom/altitude conversion) is
+// @mapconductor/js-for-azuremaps, shared with vue-for-azuremaps. This package
+// adds the React map view and the useAzureMapsViewState hook.
+export {
+  AzureMapsProvider,
+  AzureMapsViewController,
+  AzureMapsMapViewHolder,
+  AzureMapsDesign,
+  ZoomAltitudeConverter,
+  toCameraPosition,
+  toMapCameraPosition,
+} from '@mapconductor/js-for-azuremaps';
+export type {
+  AzureMapsConfig,
+  AzureMapsMapDesignType,
+  AzureCameraParams,
+} from '@mapconductor/js-for-azuremaps';
 export { AzureMapsMapView } from './AzureMapsView.web';
 export type { AzureMapsMapViewProps } from './AzureMapsView.web';
-export { AzureMapsDesign } from './AzureMapsDesign';
-export type { AzureMapsMapDesignType } from './AzureMapsDesign';
 export { AzureMapsViewState, useAzureMapsViewState } from './AzureMapsViewState';
 export type { AzureMapsViewStateInterface, AzureMapsViewStateParams } from './AzureMapsViewState';
-export { ZoomAltitudeConverter } from './zoom/ZoomAltitudeConverter';
-export { toCameraPosition, toMapCameraPosition } from './MapCameraPosition';
-export type { AzureCameraParams } from './MapCameraPosition';
 
 // Per-feature controllers/renderers, exported for parity with the other
 // providers' public structure and for advanced integrations.
-export { AzureMapsMarkerController } from './marker/AzureMapsMarkerController';
-export { AzureMapsMarkerOverlayRenderer } from './marker/AzureMapsMarkerOverlayRenderer';
 export {
+  AzureMapsMarkerController,
+  AzureMapsMarkerOverlayRenderer,
   AzureMapsCircleController,
   AzureMapsCircleRenderer,
   AzureMapsPolylineController,
@@ -25,5 +34,6 @@ export {
   AzureMapsPolygonRenderer,
   AzureMapsGroundImageController,
   AzureMapsGroundImageRenderer,
-} from './vector/AzureMapsVectorControllers';
-export { AzureMapsRasterLayerController, AzureMapsRasterLayerRenderer } from './raster/AzureMapsRasterLayer';
+  AzureMapsRasterLayerController,
+  AzureMapsRasterLayerRenderer,
+} from '@mapconductor/js-for-azuremaps';
